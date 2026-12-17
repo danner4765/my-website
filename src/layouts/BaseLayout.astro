@@ -1,9 +1,16 @@
+
 ---
 import "../styles/global.css";
 
 const { title = "Muhammad Afaq" } = Astro.props;
 
 const currentPath = Astro.url.pathname;
+
+const description =
+  "A personal portfolio exploring music, physics, electrical engineering, and curiosity!";
+
+const siteUrl = "https://muhammad-afaq-portfolio.pages.dev";
+const previewImage = `${siteUrl}/og-image.png`;
 
 function isActive(path: string) {
   if (path === "/") {
@@ -21,10 +28,23 @@ function isActive(path: string) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
 
-    <meta
-      name="description"
-      content="A personal portfolio exploring music, physics, electrical engineering, and curiosity!"
-    />
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={siteUrl + currentPath} />
+    <meta property="og:title" content="Muhammad Afaq" />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={previewImage} />
+    <meta property="og:image:width" content="1733" />
+    <meta property="og:image:height" content="907" />
+    <meta property="og:image:alt" content="A glowing yellow outlined star against a black starfield" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Muhammad Afaq" />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={previewImage} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -94,7 +114,7 @@ function isActive(path: string) {
       <div class="container">
         <p>
           © {new Date().getFullYear()} Muhammad Afaq.
-          Built with love and curiosity!
+          Built with curiosity.
         </p>
       </div>
     </footer>
