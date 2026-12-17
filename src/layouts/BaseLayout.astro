@@ -1,0 +1,104 @@
+
+---
+import "../styles/global.css";
+
+const { title = "Muhammad Afaq" } = Astro.props;
+
+const currentPath = Astro.url.pathname;
+
+function isActive(path: string) {
+  if (path === "/") {
+    return currentPath === "/";
+  }
+
+  return currentPath === path || currentPath.startsWith(path + "/");
+}
+---
+
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+
+    <meta
+      name="description"
+      content="Muhammad Afaq — a personal portfolio exploring engineering, physics, projects, and curiosity."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <meta name="theme-color" content="#090909" />
+
+    <title>{title}</title>
+  </head>
+
+  <body>
+
+    <header class="site-header">
+      <nav class="container navbar">
+
+        <a href="/" class="logo">
+          MUHAMMAD AFAQ<span>.</span>
+        </a>
+
+        <div class="nav-links">
+
+          <a
+            href="/"
+            class={isActive("/") ? "active" : undefined}
+            aria-current={isActive("/") ? "page" : undefined}
+          >
+            Home
+          </a>
+
+          <a
+            href="/about"
+            class={isActive("/about") ? "active" : undefined}
+            aria-current={isActive("/about") ? "page" : undefined}
+          >
+            About
+          </a>
+
+          <a
+            href="/projects"
+            class={isActive("/projects") ? "active" : undefined}
+            aria-current={isActive("/projects") ? "page" : undefined}
+          >
+            Projects
+          </a>
+
+          <a
+            href="/contact"
+            class={isActive("/contact") ? "active" : undefined}
+            aria-current={isActive("/contact") ? "page" : undefined}
+          >
+            Contact
+          </a>
+
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>
+          © {new Date().getFullYear()} Muhammad Afaq.
+          Built with curiosity.
+        </p>
+      </div>
+    </footer>
+
+  </body>
+</html>
