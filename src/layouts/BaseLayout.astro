@@ -1,9 +1,9 @@
 
 ---
 import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
 
 const { title = "Muhammad Afaq" } = Astro.props;
-
 const currentPath = Astro.url.pathname;
 
 const description =
@@ -13,21 +13,16 @@ const siteUrl = "https://muhammad-afaq-portfolio.pages.dev";
 const previewImage = `${siteUrl}/og-image.png`;
 
 function isActive(path: string) {
-  if (path === "/") {
-    return currentPath === "/";
-  }
-
+  if (path === "/") return currentPath === "/";
   return currentPath === path || currentPath.startsWith(path + "/");
 }
 ---
 
 <!doctype html>
 <html lang="en">
-
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-
     <meta name="description" content={description} />
 
     <!-- Open Graph -->
@@ -55,61 +50,33 @@ function isActive(path: string) {
     />
 
     <meta name="theme-color" content="#090909" />
-
     <title>{title}</title>
+
+    <ClientRouter />
   </head>
 
   <body>
-
     <header class="site-header">
       <nav class="container navbar">
-
         <a href="/" class="logo">
           MUHAMMAD AFAQ<span>.</span>
         </a>
 
         <div class="nav-links">
+          <a href="/" class={isActive("/") ? "active" : undefined}
+            aria-current={isActive("/") ? "page" : undefined}>Home</a>
 
-          <a
-            href="/"
-            class={isActive("/") ? "active" : undefined}
-            aria-current={isActive("/") ? "page" : undefined}
-          >
-            Home
-          </a>
+          <a href="/about" class={isActive("/about") ? "active" : undefined}
+            aria-current={isActive("/about") ? "page" : undefined}>About</a>
 
-          <a
-            href="/about"
-            class={isActive("/about") ? "active" : undefined}
-            aria-current={isActive("/about") ? "page" : undefined}
-          >
-            About
-          </a>
+          <a href="/occupations" class={isActive("/occupations") ? "active" : undefined}
+            aria-current={isActive("/occupations") ? "page" : undefined}>Occupations</a>
 
-          <a
-            href="/occupations"
-            class={isActive("/occupations") ? "active" : undefined}
-            aria-current={isActive("/occupations") ? "page" : undefined}
-          >
-            Occupations
-          </a>
+          <a href="/resources" class={isActive("/resources") ? "active" : undefined}
+            aria-current={isActive("/resources") ? "page" : undefined}>Resources</a>
 
-          <a
-            href="/resources"
-            class={isActive("/resources") ? "active" : undefined}
-            aria-current={isActive("/resources") ? "page" : undefined}
-          >
-            Resources
-          </a>
-
-          <a
-            href="/contact"
-            class={isActive("/contact") ? "active" : undefined}
-            aria-current={isActive("/contact") ? "page" : undefined}
-          >
-            Contact
-          </a>
-
+          <a href="/contact" class={isActive("/contact") ? "active" : undefined}
+            aria-current={isActive("/contact") ? "page" : undefined}>Contact</a>
         </div>
       </nav>
     </header>
@@ -127,6 +94,559 @@ function isActive(path: string) {
       </div>
     </footer>
 
+    <!-- Music player audio -->
+    <audio
+      id="background-music"
+      preload="metadata"
+      loop
+      transition:persist
+    ></audio>
+
+    <!-- Floating music player -->
+    <div class="music-player" id="music-player">
+
+      <div class="music-top">
+
+        <div class="music-art" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="music-note" fill="none">
+            <path
+              d="M19 32V11L38 7V28"
+              stroke="currentColor"
+              stroke-width="3.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <ellipse cx="13" cy="33" rx="7" ry="5" fill="currentColor"
+              transform="rotate(-18 13 33)" />
+            <ellipse cx="32" cy="29" rx="7" ry="5" fill="currentColor"
+              transform="rotate(-18 32 29)" />
+          </svg>
+        </div>
+
+        <div class="music-info">
+          <span class="music-title" id="music-title">COLOR YOUR NIGHT</span>
+          <span class="music-subtitle" id="music-subtitle">
+            INSTRUMENTAL VERSION
+          </span>
+        </div>
+
+        <div class="music-equalizer" id="music-equalizer" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+      </div>
+
+      <div class="music-progress">
+        <input
+          id="music-progress"
+          class="progress-slider"
+          type="range"
+          min="0"
+          max="100"
+          value="0"
+          step="0.1"
+          aria-label="Song playback position"
+        />
+
+        <div class="music-times">
+          <span id="music-current-time">0:00</span>
+          <span id="music-duration">--:--</span>
+        </div>
+      </div>
+
+      <div class="music-controls">
+
+        <button
+          class="track-button"
+          id="previous-track"
+          type="button"
+          aria-label="Previous track"
+          title="Previous track"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M6 5V19M19 6L8 12L19 18V6Z"
+              stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <button
+          class="music-toggle"
+          id="music-toggle"
+          type="button"
+          aria-label="Play music"
+          title="Play music"
+        >
+          <span id="music-icon">▶</span>
+        </button>
+
+        <button
+          class="track-button"
+          id="next-track"
+          type="button"
+          aria-label="Next track"
+          title="Next track"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M18 5V19M5 6L16 12L5 18V6Z"
+              stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+      </div>
+
+    </div>
+
+    <script>
+      const audio = document.querySelector<HTMLAudioElement>(
+        "#background-music"
+      );
+
+      // Add future tracks to this array.
+      // Place their audio files inside public/music/.
+      const playlist = [
+        {
+          title: "COLOR YOUR NIGHT",
+          subtitle: "INSTRUMENTAL VERSION",
+          src: "/music/color-your-night.mp3",
+        },
+      ];
+
+      let currentTrack = 0;
+      let hasStarted = false;
+      let manuallyPaused = false;
+
+      function formatTime(seconds: number) {
+        if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
+
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = Math.floor(seconds % 60);
+
+        return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+      }
+
+      function updateProgress() {
+        if (!audio) return;
+
+        const slider = document.querySelector<HTMLInputElement>(
+          "#music-progress"
+        );
+        const current = document.querySelector<HTMLSpanElement>(
+          "#music-current-time"
+        );
+        const duration = document.querySelector<HTMLSpanElement>(
+          "#music-duration"
+        );
+
+        if (!slider || !current || !duration) return;
+
+        const percentage =
+          Number.isFinite(audio.duration) && audio.duration > 0
+            ? (audio.currentTime / audio.duration) * 100
+            : 0;
+
+        slider.value = String(percentage);
+        slider.style.setProperty("--progress", `${percentage}%`);
+
+        current.textContent = formatTime(audio.currentTime);
+        duration.textContent = formatTime(audio.duration);
+      }
+
+      function updatePlayer() {
+        if (!audio) return;
+
+        const player = document.querySelector<HTMLDivElement>(
+          "#music-player"
+        );
+        const icon = document.querySelector<HTMLSpanElement>(
+          "#music-icon"
+        );
+
+        if (!player || !icon) return;
+
+        const playing = !audio.paused;
+
+        icon.textContent = playing ? "Ⅱ" : "▶";
+        player.classList.toggle("is-playing", playing);
+
+        updateProgress();
+      }
+
+      function updateTrackInformation() {
+        const track = playlist[currentTrack];
+
+        const title = document.querySelector<HTMLSpanElement>(
+          "#music-title"
+        );
+        const subtitle = document.querySelector<HTMLSpanElement>(
+          "#music-subtitle"
+        );
+
+        if (title) title.textContent = track.title;
+        if (subtitle) subtitle.textContent = track.subtitle;
+      }
+
+      async function loadTrack(index: number, autoplay = true) {
+        if (!audio) return;
+
+        currentTrack = (index + playlist.length) % playlist.length;
+
+        const track = playlist[currentTrack];
+
+        audio.src = track.src;
+        audio.load();
+
+        updateTrackInformation();
+        updateProgress();
+
+        if (autoplay) {
+          manuallyPaused = false;
+
+          try {
+            await audio.play();
+            hasStarted = true;
+          } catch {
+            updatePlayer();
+          }
+        }
+
+        updatePlayer();
+      }
+
+      async function startMusic() {
+        if (!audio || !audio.paused) return;
+
+        try {
+          await audio.play();
+          hasStarted = true;
+        } catch {
+          // Browser playback restrictions.
+        }
+
+        updatePlayer();
+      }
+
+      function nextTrack() {
+        loadTrack(currentTrack + 1);
+      }
+
+      function previousTrack() {
+        if (audio && audio.currentTime > 3) {
+          audio.currentTime = 0;
+          updateProgress();
+        } else {
+          loadTrack(currentTrack - 1);
+        }
+      }
+
+      // Initial track.
+      if (audio) {
+        audio.src = playlist[0].src;
+        updateTrackInformation();
+      }
+
+      // First visitor interaction starts music.
+      document.addEventListener(
+        "pointerdown",
+        () => {
+          if (!hasStarted && !manuallyPaused) startMusic();
+        },
+        { once: true }
+      );
+
+      document.addEventListener(
+        "keydown",
+        () => {
+          if (!hasStarted && !manuallyPaused) startMusic();
+        },
+        { once: true }
+      );
+
+      // Playback button.
+      document.addEventListener("click", async (event) => {
+        const target = event.target as HTMLElement;
+
+        if (target.closest("#music-toggle")) {
+          if (!audio) return;
+
+          if (audio.paused) {
+            manuallyPaused = false;
+            await startMusic();
+          } else {
+            manuallyPaused = true;
+            audio.pause();
+          }
+
+          updatePlayer();
+        }
+
+        if (target.closest("#next-track")) {
+          nextTrack();
+        }
+
+        if (target.closest("#previous-track")) {
+          previousTrack();
+        }
+      });
+
+      // Seeking.
+      document.addEventListener("input", (event) => {
+        const target = event.target as HTMLElement;
+
+        if (
+          target.id !== "music-progress" ||
+          !audio ||
+          !Number.isFinite(audio.duration)
+        ) return;
+
+        const slider = target as HTMLInputElement;
+
+        audio.currentTime =
+          (Number(slider.value) / 100) * audio.duration;
+
+        updateProgress();
+      });
+
+      audio?.addEventListener("play", updatePlayer);
+      audio?.addEventListener("pause", updatePlayer);
+      audio?.addEventListener("timeupdate", updateProgress);
+      audio?.addEventListener("loadedmetadata", updateProgress);
+      audio?.addEventListener("durationchange", updateProgress);
+
+      document.addEventListener("astro:page-load", updatePlayer);
+
+      updatePlayer();
+    </script>
+
+    <style>
+      .music-player {
+        position: fixed;
+        right: 26px;
+        bottom: 25px;
+        z-index: 1000;
+        width: 310px;
+        box-sizing: border-box;
+        padding: 13px;
+
+        background: rgba(17, 17, 17, 0.96);
+        border: 1px solid #303030;
+        border-radius: 14px;
+
+        backdrop-filter: blur(16px);
+        box-shadow: 0 8px 35px rgba(0, 0, 0, 0.4);
+
+        transition: border-color 0.25s ease,
+          box-shadow 0.25s ease;
+      }
+
+      .music-player.is-playing {
+        border-color: rgba(250, 204, 21, 0.4);
+        box-shadow:
+          0 8px 35px rgba(0, 0, 0, 0.4),
+          0 0 18px rgba(250, 204, 21, 0.04);
+      }
+
+      .music-top {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+
+      .music-art {
+        width: 43px;
+        height: 43px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+
+        background: linear-gradient(145deg, #ffe45c, #eab308);
+        color: #090909;
+        border-radius: 10px;
+        box-shadow: inset 0 1px 2px rgba(255,255,255,0.3);
+      }
+
+      .music-note {
+        width: 29px;
+        height: 29px;
+      }
+
+      .music-info {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .music-title {
+        overflow: hidden;
+        color: #f5f5f5;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 1.1px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .music-subtitle {
+        color: #999;
+        font-size: 8px;
+        letter-spacing: 1.2px;
+        white-space: nowrap;
+      }
+
+      .music-equalizer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        height: 25px;
+        margin: 0 3px;
+      }
+
+      .music-equalizer span {
+        width: 3px;
+        height: 5px;
+        border-radius: 5px;
+        background: #facc15;
+      }
+
+      .music-player.is-playing .music-equalizer span {
+        animation: equalize 0.75s ease-in-out infinite alternate;
+      }
+
+      .music-equalizer span:nth-child(2) { animation-delay: 0.2s; }
+      .music-equalizer span:nth-child(3) { animation-delay: 0.4s; }
+      .music-equalizer span:nth-child(4) { animation-delay: 0.15s; }
+      .music-equalizer span:nth-child(5) { animation-delay: 0.3s; }
+
+      @keyframes equalize {
+        from { height: 5px; }
+        to { height: 21px; }
+      }
+
+      .music-progress {
+        margin-top: 12px;
+      }
+
+      .progress-slider {
+        --progress: 0%;
+        display: block;
+        width: 100%;
+        height: 4px;
+        margin: 0;
+        padding: 0;
+        appearance: none;
+        -webkit-appearance: none;
+
+        background: linear-gradient(
+          to right,
+          #facc15 var(--progress),
+          #383838 var(--progress)
+        );
+
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .progress-slider::-webkit-slider-thumb {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 9px;
+        height: 9px;
+        background: #facc15;
+        border-radius: 50%;
+      }
+
+      .progress-slider::-moz-range-thumb {
+        width: 9px;
+        height: 9px;
+        background: #facc15;
+        border: none;
+        border-radius: 50%;
+      }
+
+      .music-times {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 7px;
+        color: #888;
+        font-size: 9px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .music-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        margin-top: 12px;
+      }
+
+      .track-button {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+
+        border: none;
+        background: transparent;
+        color: #999;
+        cursor: pointer;
+
+        transition: color 0.2s ease, transform 0.2s ease;
+      }
+
+      .track-button svg {
+        width: 19px;
+        height: 19px;
+      }
+
+      .track-button:hover {
+        color: #facc15;
+        transform: scale(1.12);
+      }
+
+      .music-toggle {
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+
+        border: none;
+        border-radius: 50%;
+        background: #facc15;
+        color: #090909;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+
+      .music-toggle:hover {
+        transform: scale(1.08);
+        background: #ffe45c;
+      }
+
+      @media (max-width: 480px) {
+        .music-player {
+          right: 14px;
+          bottom: 14px;
+          width: 290px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .music-player.is-playing .music-equalizer span {
+          animation: none;
+          height: 10px;
+        }
+      }
+    </style>
   </body>
 </html>
 
