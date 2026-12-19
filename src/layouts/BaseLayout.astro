@@ -134,6 +134,16 @@ function isActive(path: string) {
           <span></span><span></span><span></span><span></span><span></span>
         </div>
 
+        <button
+          class="music-minimize"
+          id="music-minimize"
+          type="button"
+          aria-label="Minimize music player"
+          title="Minimize player"
+        >
+          <span id="minimize-icon">−</span>
+        </button>
+
       </div>
 
       <div class="music-progress">
@@ -203,8 +213,6 @@ function isActive(path: string) {
         "#background-music"
       );
 
-      // Add future tracks to this array.
-      // Place their audio files inside public/music/.
       const playlist = [
         {
           title: "COLOR YOUR NIGHT",
@@ -287,6 +295,29 @@ function isActive(path: string) {
         if (subtitle) subtitle.textContent = track.subtitle;
       }
 
+      function toggleMinimize() {
+        const player = document.querySelector<HTMLDivElement>(
+          "#music-player"
+        );
+        const button = document.querySelector<HTMLButtonElement>(
+          "#music-minimize"
+        );
+        const icon = document.querySelector<HTMLSpanElement>(
+          "#minimize-icon"
+        );
+
+        if (!player || !button || !icon) return;
+
+        const minimized = player.classList.toggle("is-minimized");
+
+        icon.textContent = minimized ? "♪" : "−";
+        button.setAttribute(
+          "aria-label",
+          minimized ? "Expand music player" : "Minimize music player"
+        );
+        button.title = minimized ? "Expand player" : "Minimize player";
+      }
+
       async function loadTrack(index: number, autoplay = true) {
         if (!audio) return;
 
@@ -363,9 +394,14 @@ function isActive(path: string) {
         { once: true }
       );
 
-      // Playback button.
+      // Player controls.
       document.addEventListener("click", async (event) => {
         const target = event.target as HTMLElement;
+
+        if (target.closest("#music-minimize")) {
+          toggleMinimize();
+          return;
+        }
 
         if (target.closest("#music-toggle")) {
           if (!audio) return;
@@ -436,8 +472,12 @@ function isActive(path: string) {
         backdrop-filter: blur(16px);
         box-shadow: 0 8px 35px rgba(0, 0, 0, 0.4);
 
-        transition: border-color 0.25s ease,
-          box-shadow 0.25s ease;
+        transition:
+          border-color 0.25s ease,
+          box-shadow 0.25s ease,
+          width 0.25s ease,
+          padding 0.25s ease,
+          border-radius 0.25s ease;
       }
 
       .music-player.is-playing {
@@ -524,6 +564,36 @@ function isActive(path: string) {
       @keyframes equalize {
         from { height: 5px; }
         to { height: 21px; }
+      }
+
+      .music-minimize {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 25px;
+        height: 25px;
+        padding: 0;
+
+        border: 1px solid #393939;
+        border-radius: 50%;
+        background: transparent;
+        color: #999;
+        font-family: inherit;
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+
+        transition:
+          color 0.2s ease,
+          background 0.2s ease,
+          border-color 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .music-minimize:hover {
+        color: #facc15;
+        border-color: #facc15;
+        transform: scale(1.08);
       }
 
       .music-progress {
@@ -632,6 +702,41 @@ function isActive(path: string) {
         background: #ffe45c;
       }
 
+      /* Minimized player */
+      .music-player.is-minimized {
+        width: auto;
+        padding: 7px;
+        border-radius: 50%;
+      }
+
+      .music-player.is-minimized .music-art,
+      .music-player.is-minimized .music-info,
+      .music-player.is-minimized .music-equalizer,
+      .music-player.is-minimized .music-progress,
+      .music-player.is-minimized .music-controls {
+        display: none;
+      }
+
+      .music-player.is-minimized .music-top {
+        gap: 0;
+      }
+
+      .music-player.is-minimized .music-minimize {
+        width: 43px;
+        height: 43px;
+        border: none;
+        border-radius: 50%;
+        background: #facc15;
+        color: #090909;
+        font-size: 20px;
+      }
+
+      .music-player.is-minimized .music-minimize:hover {
+        background: #ffe45c;
+        color: #090909;
+        transform: scale(1.08);
+      }
+
       @media (max-width: 480px) {
         .music-player {
           right: 14px;
@@ -649,4 +754,3 @@ function isActive(path: string) {
     </style>
   </body>
 </html>
-

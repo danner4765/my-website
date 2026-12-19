@@ -10,7 +10,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <section class="hero container">
 
     <p class="hero-label">
-      SERVICE  <span>·</span> PHYSICS <span>·</span> CURIOSITY
+      SERVICE <span>·</span> PHYSICS <span>·</span> CURIOSITY
     </p>
 
     <h1>
@@ -20,16 +20,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
     <p class="hero-description">
       Embracing the absurd, thinking about physics,
-      listening to music of every genre (vocaloid my love) 
+      listening to music of every genre (vocaloid my love)
       and making educational resources more available!
-
-     
     </p>
 
     <div class="hero-actions">
 
       <a href="/occupations" class="button button-primary">
-        Explore occupations  <span>↗</span>
+        Explore occupations <span>↗</span>
       </a>
 
       <a href="/about" class="button button-secondary">
@@ -43,7 +41,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </div>
 
     <p class="hero-footer">
-      "That is just life" I joylfully plead.
+      "That is just life" I joyfully plead.
     </p>
 
   </section>
@@ -51,14 +49,25 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 </BaseLayout>
 
 <script>
-const canvas = document.querySelector("#starfield") as HTMLCanvasElement;
-const ctx = canvas.getContext("2d");
+let cleanupStarfield: (() => void) | null = null;
 
-if (ctx) {
+function initializeStarfield() {
+  cleanupStarfield?.();
+  cleanupStarfield = null;
+
+  const canvas = document.querySelector("#starfield") as HTMLCanvasElement | null;
+  const button = document.querySelector("#spawn-star");
+
+  if (!canvas || !button) return;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
   let width = 0;
   let height = 0;
   let lastFrame = 0;
   let spawnAccumulator = 0;
+  let animationFrame = 0;
 
   const shootingStars: any[] = [];
   const wishStars: any[] = [];
@@ -81,9 +90,6 @@ if (ctx) {
 
     ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
-
-  window.addEventListener("resize", resizeCanvas);
-  resizeCanvas();
 
   function drawStar(
     x: number,
@@ -133,10 +139,7 @@ if (ctx) {
   }
 
   function createWishStar() {
-    const button = document.querySelector("#spawn-star");
-    if (!button) return;
-
-    const rect = button.getBoundingClientRect();
+    const rect = button!.getBoundingClientRect();
 
     wishStars.push({
       x: rect.left + rect.width / 2,
@@ -147,12 +150,11 @@ if (ctx) {
     });
   }
 
-  document
-    .querySelector("#spawn-star")
-    ?.addEventListener("click", createWishStar);
-
   function animate(timestamp: number) {
-    const delta = Math.min((timestamp - lastFrame) / 1000, 0.05);
+    const delta = lastFrame
+      ? Math.min((timestamp - lastFrame) / 1000, 0.05)
+      : 0;
+
     lastFrame = timestamp;
 
     ctx!.clearRect(0, 0, width, height);
@@ -237,9 +239,23 @@ if (ctx) {
       }
     }
 
-    requestAnimationFrame(animate);
+    animationFrame = requestAnimationFrame(animate);
   }
 
-  requestAnimationFrame(animate);
+  resizeCanvas();
+
+  window.addEventListener("resize", resizeCanvas);
+  button.addEventListener("click", createWishStar);
+
+  animationFrame = requestAnimationFrame(animate);
+
+  cleanupStarfield = () => {
+    cancelAnimationFrame(animationFrame);
+    window.removeEventListener("resize", resizeCanvas);
+    button.removeEventListener("click", createWishStar);
+  };
 }
+
+document.addEventListener("astro:page-load", initializeStarfield);
+initializeStarfield();
 </script>
