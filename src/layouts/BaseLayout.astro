@@ -208,252 +208,314 @@ function isActive(path: string) {
 
     </div>
 
-    <script>
-      const audio = document.querySelector<HTMLAudioElement>(
-        "#background-music"
-      );
+<script>
+  const audio = document.querySelector<HTMLAudioElement>(
+    "#background-music"
+  );
 
-      const playlist = [
-        {
-          title: "COLOR YOUR NIGHT",
-          subtitle: "INSTRUMENTAL VERSION",
-          src: "/music/color-your-night.mp3",
-        },
-      ];
+  const playlist = [
+    {
+      title: "PURRPLE CAT — FOG BLANKET",
+      subtitle: "CITY NIGHTS 3 · CC BY 4.0",
+      src: "/music/purrple-cat-city-nights-3-01-fog-blanket.mp3",
+    },
+    {
+      title: "PURRPLE CAT — DOWNTOWN",
+      subtitle: "CITY NIGHTS 3 · CC BY 4.0",
+      src: "/music/purrple-cat-city-nights-3-02-downtown.mp3",
+    },
+    {
+      title: "PURRPLE CAT — CORNER STORE",
+      subtitle: "CITY NIGHTS 3 · CC BY 4.0",
+      src: "/music/purrple-cat-city-nights-3-04-corner-store.mp3",
+    },
+    {
+      title: "PURRPLE CAT — NIGHT LIGHT",
+      subtitle: "SLEEP TIGHT · CC BY 4.0",
+      src: "/music/purrple-cat-sleep-tight-08-night-light.mp3",
+    },
+    {
+      title: "PURRPLE CAT — STILL OF THE NIGHT",
+      subtitle: "SLEEP TIGHT · CC BY 4.0",
+      src: "/music/purrple-cat-sleep-tight-03-still-of-the-night.mp3",
+    },
+  ];
 
-      let currentTrack = 0;
-      let hasStarted = false;
-      let manuallyPaused = false;
+  const TRACK_STORAGE_KEY = "portfolio-music-track";
 
-      function formatTime(seconds: number) {
-        if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
+  function getInitialTrack() {
+    try {
+      const savedTrack = sessionStorage.getItem(TRACK_STORAGE_KEY);
 
-        const minutes = Math.floor(seconds / 60);
-        const remainingSeconds = Math.floor(seconds % 60);
-
-        return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
-      }
-
-      function updateProgress() {
-        if (!audio) return;
-
-        const slider = document.querySelector<HTMLInputElement>(
-          "#music-progress"
-        );
-        const current = document.querySelector<HTMLSpanElement>(
-          "#music-current-time"
-        );
-        const duration = document.querySelector<HTMLSpanElement>(
-          "#music-duration"
-        );
-
-        if (!slider || !current || !duration) return;
-
-        const percentage =
-          Number.isFinite(audio.duration) && audio.duration > 0
-            ? (audio.currentTime / audio.duration) * 100
-            : 0;
-
-        slider.value = String(percentage);
-        slider.style.setProperty("--progress", `${percentage}%`);
-
-        current.textContent = formatTime(audio.currentTime);
-        duration.textContent = formatTime(audio.duration);
-      }
-
-      function updatePlayer() {
-        if (!audio) return;
-
-        const player = document.querySelector<HTMLDivElement>(
-          "#music-player"
-        );
-        const icon = document.querySelector<HTMLSpanElement>(
-          "#music-icon"
-        );
-
-        if (!player || !icon) return;
-
-        const playing = !audio.paused;
-
-        icon.textContent = playing ? "Ⅱ" : "▶";
-        player.classList.toggle("is-playing", playing);
-
-        updateProgress();
-      }
-
-      function updateTrackInformation() {
-        const track = playlist[currentTrack];
-
-        const title = document.querySelector<HTMLSpanElement>(
-          "#music-title"
-        );
-        const subtitle = document.querySelector<HTMLSpanElement>(
-          "#music-subtitle"
-        );
-
-        if (title) title.textContent = track.title;
-        if (subtitle) subtitle.textContent = track.subtitle;
-      }
-
-      function toggleMinimize() {
-        const player = document.querySelector<HTMLDivElement>(
-          "#music-player"
-        );
-        const button = document.querySelector<HTMLButtonElement>(
-          "#music-minimize"
-        );
-        const icon = document.querySelector<HTMLSpanElement>(
-          "#minimize-icon"
-        );
-
-        if (!player || !button || !icon) return;
-
-        const minimized = player.classList.toggle("is-minimized");
-
-        icon.textContent = minimized ? "♪" : "−";
-        button.setAttribute(
-          "aria-label",
-          minimized ? "Expand music player" : "Minimize music player"
-        );
-        button.title = minimized ? "Expand player" : "Minimize player";
-      }
-
-      async function loadTrack(index: number, autoplay = true) {
-        if (!audio) return;
-
-        currentTrack = (index + playlist.length) % playlist.length;
-
-        const track = playlist[currentTrack];
-
-        audio.src = track.src;
-        audio.load();
-
-        updateTrackInformation();
-        updateProgress();
-
-        if (autoplay) {
-          manuallyPaused = false;
-
-          try {
-            await audio.play();
-            hasStarted = true;
-          } catch {
-            updatePlayer();
-          }
-        }
-
-        updatePlayer();
-      }
-
-      async function startMusic() {
-        if (!audio || !audio.paused) return;
-
-        try {
-          await audio.play();
-          hasStarted = true;
-        } catch {
-          // Browser playback restrictions.
-        }
-
-        updatePlayer();
-      }
-
-      function nextTrack() {
-        loadTrack(currentTrack + 1);
-      }
-
-      function previousTrack() {
-        if (audio && audio.currentTime > 3) {
-          audio.currentTime = 0;
-          updateProgress();
-        } else {
-          loadTrack(currentTrack - 1);
-        }
-      }
-
-      // Initial track.
-      if (audio) {
-        audio.src = playlist[0].src;
-        updateTrackInformation();
-      }
-
-      // First visitor interaction starts music.
-      document.addEventListener(
-        "pointerdown",
-        () => {
-          if (!hasStarted && !manuallyPaused) startMusic();
-        },
-        { once: true }
-      );
-
-      document.addEventListener(
-        "keydown",
-        () => {
-          if (!hasStarted && !manuallyPaused) startMusic();
-        },
-        { once: true }
-      );
-
-      // Player controls.
-      document.addEventListener("click", async (event) => {
-        const target = event.target as HTMLElement;
-
-        if (target.closest("#music-minimize")) {
-          toggleMinimize();
-          return;
-        }
-
-        if (target.closest("#music-toggle")) {
-          if (!audio) return;
-
-          if (audio.paused) {
-            manuallyPaused = false;
-            await startMusic();
-          } else {
-            manuallyPaused = true;
-            audio.pause();
-          }
-
-          updatePlayer();
-        }
-
-        if (target.closest("#next-track")) {
-          nextTrack();
-        }
-
-        if (target.closest("#previous-track")) {
-          previousTrack();
-        }
-      });
-
-      // Seeking.
-      document.addEventListener("input", (event) => {
-        const target = event.target as HTMLElement;
+      if (savedTrack !== null) {
+        const index = Number(savedTrack);
 
         if (
-          target.id !== "music-progress" ||
-          !audio ||
-          !Number.isFinite(audio.duration)
-        ) return;
+          Number.isInteger(index) &&
+          index >= 0 &&
+          index < playlist.length
+        ) {
+          return index;
+        }
+      }
 
-        const slider = target as HTMLInputElement;
+      const randomTrack = Math.floor(
+        Math.random() * playlist.length
+      );
 
-        audio.currentTime =
-          (Number(slider.value) / 100) * audio.duration;
+      sessionStorage.setItem(
+        TRACK_STORAGE_KEY,
+        String(randomTrack)
+      );
 
-        updateProgress();
-      });
+      return randomTrack;
+    } catch {
+      return Math.floor(Math.random() * playlist.length);
+    }
+  }
 
-      audio?.addEventListener("play", updatePlayer);
-      audio?.addEventListener("pause", updatePlayer);
-      audio?.addEventListener("timeupdate", updateProgress);
-      audio?.addEventListener("loadedmetadata", updateProgress);
-      audio?.addEventListener("durationchange", updateProgress);
+  let currentTrack = getInitialTrack();
+  let hasStarted = false;
+  let manuallyPaused = false;
 
-      document.addEventListener("astro:page-load", updatePlayer);
+  function formatTime(seconds: number) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = Math.floor(seconds % 60);
+
+    return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+  }
+
+  function updateProgress() {
+    if (!audio) return;
+
+    const slider = document.querySelector<HTMLInputElement>(
+      "#music-progress"
+    );
+    const current = document.querySelector<HTMLSpanElement>(
+      "#music-current-time"
+    );
+    const duration = document.querySelector<HTMLSpanElement>(
+      "#music-duration"
+    );
+
+    if (!slider || !current || !duration) return;
+
+    const percentage =
+      Number.isFinite(audio.duration) && audio.duration > 0
+        ? (audio.currentTime / audio.duration) * 100
+        : 0;
+
+    slider.value = String(percentage);
+    slider.style.setProperty("--progress", `${percentage}%`);
+
+    current.textContent = formatTime(audio.currentTime);
+    duration.textContent = formatTime(audio.duration);
+  }
+
+  function updatePlayer() {
+    if (!audio) return;
+
+    const player = document.querySelector<HTMLDivElement>(
+      "#music-player"
+    );
+    const icon = document.querySelector<HTMLSpanElement>(
+      "#music-icon"
+    );
+
+    if (!player || !icon) return;
+
+    const playing = !audio.paused;
+
+    icon.textContent = playing ? "Ⅱ" : "▶";
+    player.classList.toggle("is-playing", playing);
+
+    updateProgress();
+  }
+
+  function updateTrackInformation() {
+    const track = playlist[currentTrack];
+
+    const title = document.querySelector<HTMLSpanElement>(
+      "#music-title"
+    );
+    const subtitle = document.querySelector<HTMLSpanElement>(
+      "#music-subtitle"
+    );
+
+    if (title) title.textContent = track.title;
+    if (subtitle) subtitle.textContent = track.subtitle;
+  }
+
+  function toggleMinimize() {
+    const player = document.querySelector<HTMLDivElement>(
+      "#music-player"
+    );
+    const button = document.querySelector<HTMLButtonElement>(
+      "#music-minimize"
+    );
+    const icon = document.querySelector<HTMLSpanElement>(
+      "#minimize-icon"
+    );
+
+    if (!player || !button || !icon) return;
+
+    const minimized = player.classList.toggle("is-minimized");
+
+    icon.textContent = minimized ? "♪" : "−";
+    button.setAttribute(
+      "aria-label",
+      minimized ? "Expand music player" : "Minimize music player"
+    );
+    button.title = minimized ? "Expand player" : "Minimize player";
+  }
+
+  async function loadTrack(index: number, autoplay = true) {
+    if (!audio) return;
+
+    currentTrack = (index + playlist.length) % playlist.length;
+
+    try {
+      sessionStorage.setItem(
+        TRACK_STORAGE_KEY,
+        String(currentTrack)
+      );
+    } catch {
+      // Session storage may be unavailable.
+    }
+
+    const track = playlist[currentTrack];
+
+    audio.src = track.src;
+    audio.load();
+
+    updateTrackInformation();
+    updateProgress();
+
+    if (autoplay) {
+      manuallyPaused = false;
+
+      try {
+        await audio.play();
+        hasStarted = true;
+      } catch {
+        updatePlayer();
+      }
+    }
+
+    updatePlayer();
+  }
+
+  async function startMusic() {
+    if (!audio || !audio.paused) return;
+
+    try {
+      await audio.play();
+      hasStarted = true;
+    } catch {
+      // Browser playback restrictions.
+    }
+
+    updatePlayer();
+  }
+
+  function nextTrack() {
+    loadTrack(currentTrack + 1);
+  }
+
+  function previousTrack() {
+    if (audio && audio.currentTime > 3) {
+      audio.currentTime = 0;
+      updateProgress();
+    } else {
+      loadTrack(currentTrack - 1);
+    }
+  }
+
+  // Initial track.
+  if (audio) {
+    audio.src = playlist[currentTrack].src;
+    updateTrackInformation();
+  }
+
+  // First visitor interaction starts music.
+  document.addEventListener(
+    "pointerdown",
+    () => {
+      if (!hasStarted && !manuallyPaused) startMusic();
+    },
+    { once: true }
+  );
+
+  document.addEventListener(
+    "keydown",
+    () => {
+      if (!hasStarted && !manuallyPaused) startMusic();
+    },
+    { once: true }
+  );
+
+  // Player controls.
+  document.addEventListener("click", async (event) => {
+    const target = event.target as HTMLElement;
+
+    if (target.closest("#music-minimize")) {
+      toggleMinimize();
+      return;
+    }
+
+    if (target.closest("#music-toggle")) {
+      if (!audio) return;
+
+      if (audio.paused) {
+        manuallyPaused = false;
+        await startMusic();
+      } else {
+        manuallyPaused = true;
+        audio.pause();
+      }
 
       updatePlayer();
-    </script>
+    }
+
+    if (target.closest("#next-track")) {
+      nextTrack();
+    }
+
+    if (target.closest("#previous-track")) {
+      previousTrack();
+    }
+  });
+
+  // Seeking.
+  document.addEventListener("input", (event) => {
+    const target = event.target as HTMLElement;
+
+    if (
+      target.id !== "music-progress" ||
+      !audio ||
+      !Number.isFinite(audio.duration)
+    ) return;
+
+    const slider = target as HTMLInputElement;
+
+    audio.currentTime =
+      (Number(slider.value) / 100) * audio.duration;
+
+    updateProgress();
+  });
+
+  audio?.addEventListener("play", updatePlayer);
+  audio?.addEventListener("pause", updatePlayer);
+  audio?.addEventListener("timeupdate", updateProgress);
+  audio?.addEventListener("loadedmetadata", updateProgress);
+  audio?.addEventListener("durationchange", updateProgress);
+
+  document.addEventListener("astro:page-load", updatePlayer);
+
+  updatePlayer();
+</script>
 
     <style>
       .music-player {
