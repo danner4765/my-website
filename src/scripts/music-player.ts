@@ -114,6 +114,9 @@ const audio = document.querySelector<HTMLAudioElement>(
     ); 
  
     if (!player || !icon) return; 
+
+    // Page changes bring in fresh player markup, so fill in the track again.
+    updateTrackInformation();
  
     const playing = !audio.paused; 
  

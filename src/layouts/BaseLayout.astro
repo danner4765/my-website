@@ -52,10 +52,157 @@ function isActive(path: string) {
     <meta name="theme-color" content="#090909" />
     <title>{title}</title>
 
+    <!-- Inline, so it is ready before any other script has downloaded -->
+    <script is:inline>
+    (() => {
+      if (window.cometReady) return;
+      window.cometReady = true;
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      const wait = (duration) =>
+        new Promise((resolve) => window.setTimeout(resolve, duration));
+
+      let overlay = null;
+
+      async function playPageExit() {
+        overlay?.remove();
+        const template = document.querySelector("#comet-template");
+        if (!template || reducedMotion.matches) return;
+
+        overlay = template.content.firstElementChild.cloneNode(true);
+        // Attached to <html>, not <body>, so the page swap cannot touch it.
+        document.documentElement.append(overlay);
+        overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: "both" });
+
+        // Starfield behind the comet (added first so the comet draws on top).
+        const comet = overlay.querySelector(".comet");
+        for (let i = 0; i < 160; i++) {
+          const star = document.createElement("span");
+          star.className = "field-star";
+          const size = Math.random() < 0.9 ? 1 + Math.random() * 1.5 : 3;
+          star.style.width = star.style.height = `${size}px`;
+          star.style.left = `${Math.random() * 100}%`;
+          star.style.top = `${Math.random() * 100}%`;
+          overlay.insertBefore(star, comet);
+          star.animate([{ opacity: 0.15 }, { opacity: 0.9 }], {
+            duration: 300 + Math.random() * 600,
+            delay: -Math.random() * 900,
+            iterations: Infinity,
+            direction: "alternate",
+          });
+        }
+
+        // A random direction through a random point near the middle.
+        const angle = Math.random() * Math.PI * 2;
+        const centreX = window.innerWidth * (0.35 + Math.random() * 0.3);
+        const centreY = window.innerHeight * (0.35 + Math.random() * 0.3);
+        const half = Math.hypot(window.innerWidth, window.innerHeight) * 0.65 + 60;
+        const startX = centreX - Math.cos(angle) * half;
+        const startY = centreY - Math.sin(angle) * half;
+        const dx = Math.cos(angle) * half * 2;
+        const dy = Math.sin(angle) * half * 2;
+        const at = (t) =>
+          `translate(${startX + dx * t}px, ${startY + dy * t}px) rotate(${angle}rad)`;
+        const timing = {
+          duration: 950,
+          delay: 120,
+          easing: "cubic-bezier(0.35, 0.15, 0.65, 0.85)",
+          fill: "both",
+        };
+
+        const flight = comet.animate([{ transform: at(0) }, { transform: at(1) }], timing);
+        overlay.querySelector(".comet-star").animate(
+          [{ transform: "rotate(0deg) scale(0.8)" }, { transform: "rotate(140deg) scale(1.15)" }, { transform: "rotate(270deg) scale(0.9)" }],
+          timing
+        );
+
+        // Sparks shed along the flight path.
+        for (let i = 0; i < 28; i++) {
+          const t = i / 28;
+          const spark = document.createElement("span");
+          spark.className = "comet-spark";
+          const size = 2 + Math.random() * 4;
+          spark.style.width = spark.style.height = `${size}px`;
+          spark.style.left = `${startX + dx * t}px`;
+          spark.style.top = `${startY + dy * t + (Math.random() - 0.5) * 50}px`;
+          overlay.append(spark);
+          spark.animate(
+            [
+              { opacity: 1, transform: "translate(0, 0) scale(1)" },
+              { opacity: 0, transform: `translate(${-20 - Math.random() * 40}px, ${(Math.random() - 0.5) * 70}px) scale(0.2)` },
+            ],
+            { duration: 450 + Math.random() * 300, delay: 120 + t * 850, fill: "forwards" }
+          ).ready.catch(() => {});
+          spark.style.opacity = "0";
+        }
+
+        // Wait for the flight itself, so a slow frame can't cut it short.
+        // The timeout stops navigation from ever getting stuck.
+        await Promise.race([flight.finished.catch(() => {}), wait(2500)]);
+      }
+
+      async function revealNewPage() {
+        const current = overlay;
+        if (!current) return;
+        overlay = null;
+        await current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).finished;
+        current.remove();
+      }
+
+      document.addEventListener("astro:before-preparation", (navigationEvent) => {
+        const originalLoader = navigationEvent.loader;
+
+        navigationEvent.loader = async () => {
+          try {
+            await playPageExit();
+            return await originalLoader();
+          } catch (error) {
+            // A cancelled click must not hide the newer click's comet.
+            if (!navigationEvent.signal?.aborted) revealNewPage();
+            throw error;
+          }
+        };
+      });
+
+      document.addEventListener("astro:after-swap", revealNewPage);
+
+      // Clicked before Astro's router finished loading: play the comet anyway.
+      // This runs after the router's own handler, so it only acts if that one didn't.
+      window.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest("a[href]");
+        if (!link || link.target || link.hasAttribute("download")) return;
+        if (link.origin !== location.origin || link.hash || reducedMotion.matches) return;
+        event.preventDefault();
+        playPageExit().then(() => location.assign(link.href));
+      });
+
+      // Don't leave the black screen behind when returning with Back.
+      window.addEventListener("pageshow", revealNewPage);
+    })();
+    </script>
+
     <ClientRouter />
   </head>
 
   <body>
+    <!-- Page transition: cloned fresh for every navigation -->
+    <template id="comet-template">
+      <div class="page-transition" aria-hidden="true">
+        <div class="comet">
+          <span class="comet-tail"></span>
+          <span class="comet-tail comet-core"></span>
+          <svg class="comet-star" viewBox="0 0 100 100">
+            <path fill="#ffe57a" d="M50 0Q53 47 100 50Q53 53 50 100Q47 53 0 50Q47 47 50 0Z" />
+            <path fill="#fff6c9" transform="rotate(45 50 50)" d="M50 22Q52 48 78 50Q52 52 50 78Q48 52 22 50Q48 48 50 22Z" />
+            <circle cx="50" cy="50" r="10" fill="#ffffff" />
+          </svg>
+        </div>
+      </div>
+    </template>
+
     <header class="site-header">
       <nav class="container navbar">
         <a href="/" class="logo">
@@ -104,9 +251,7 @@ function isActive(path: string) {
 
     <!-- Floating music player -->
     <div class="music-player" id="music-player">
-
       <div class="music-top">
-
         <div class="music-art" aria-hidden="true">
           <svg viewBox="0 0 48 48" class="music-note" fill="none">
             <path
@@ -125,9 +270,7 @@ function isActive(path: string) {
 
         <div class="music-info">
           <span class="music-title" id="music-title">PURRPLE CAT</span>
-          <span class="music-subtitle" id="music-subtitle">
-            CC BY 4.0
-          </span>
+          <span class="music-subtitle" id="music-subtitle">&nbsp;</span>
         </div>
 
         <div class="music-equalizer" id="music-equalizer" aria-hidden="true">
@@ -143,7 +286,6 @@ function isActive(path: string) {
         >
           <span id="minimize-icon">−</span>
         </button>
-
       </div>
 
       <div class="music-progress">
@@ -165,7 +307,6 @@ function isActive(path: string) {
       </div>
 
       <div class="music-controls">
-
         <button
           class="track-button"
           id="previous-track"
@@ -203,13 +344,80 @@ function isActive(path: string) {
               stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-
       </div>
-
     </div>
 
-<script>
-  import "../scripts/music-player";
-</script>
-</body>
+    <script>
+      import "../scripts/music-player";
+    </script>
+
+    <style is:global>
+      .page-transition {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        overflow: hidden;
+        background: #050505;
+        pointer-events: none;
+      }
+
+      /* A zero-size point at the centre of the star's head */
+      .comet {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .comet-tail {
+        position: absolute;
+        right: 0;
+        top: -23px;
+        width: 480px;
+        height: 46px;
+        clip-path: polygon(0 50%, 100% 0, 100% 100%);
+        background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.12) 45%, rgba(250, 204, 21, 0.6));
+        filter: blur(4px);
+      }
+
+      .comet-core {
+        top: -6px;
+        width: 340px;
+        height: 12px;
+        background: linear-gradient(90deg, transparent, #facc15 65%, #fffdf2);
+        filter: blur(1px);
+      }
+
+      .comet-star {
+        position: absolute;
+        top: -55px;
+        left: -55px;
+        width: 110px;
+        height: 110px;
+        filter: drop-shadow(0 0 8px #fff2b8) drop-shadow(0 0 28px rgba(250, 204, 21, 0.85));
+      }
+
+      .field-star {
+        position: absolute;
+        border-radius: 50%;
+        background: #f5f1dc;
+      }
+
+      .comet-spark {
+        position: absolute;
+        border-radius: 50%;
+        background: #fff2b8;
+        box-shadow: 0 0 8px 2px rgba(250, 204, 21, 0.6);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .page-transition {
+          display: none !important;
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </body>
 </html>
