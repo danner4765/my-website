@@ -32,37 +32,27 @@ const audio = document.querySelector<HTMLAudioElement>(
  
   const TRACK_STORAGE_KEY = "portfolio-music-track"; 
  
-  function getInitialTrack() { 
-    try { 
-      const savedTrack = sessionStorage.getItem(TRACK_STORAGE_KEY); 
- 
-      if (savedTrack !== null) { 
-        const index = Number(savedTrack); 
- 
-        if ( 
-          Number.isInteger(index) && 
-          index >= 0 && 
-          index < playlist.length 
-        ) { 
-          return index; 
-        } 
-      } 
- 
-      const randomTrack = Math.floor( 
-        Math.random() * playlist.length 
-      ); 
- 
-      sessionStorage.setItem( 
-        TRACK_STORAGE_KEY, 
-        String(randomTrack) 
-      ); 
- 
-      return randomTrack; 
-    } catch { 
-      return Math.floor(Math.random() * playlist.length); 
-    } 
-  } 
- 
+  function getInitialTrack() {
+    // A new random track on each full load, never the one from last time.
+    let last = -1;
+    try {
+      last = Number(sessionStorage.getItem(TRACK_STORAGE_KEY) ?? -1);
+    } catch {
+      // Session storage may be unavailable.
+    }
+
+    const choices = playlist.map((_, i) => i).filter((i) => i !== last);
+    const index = choices[Math.floor(Math.random() * choices.length)];
+
+    try {
+      sessionStorage.setItem(TRACK_STORAGE_KEY, String(index));
+    } catch {
+      // Session storage may be unavailable.
+    }
+
+    return index;
+  }
+
   let currentTrack = getInitialTrack(); 
   let hasStarted = false; 
   let manuallyPaused = false; 
