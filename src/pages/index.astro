@@ -49,6 +49,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 </BaseLayout>
 
 <script>
+import "../scripts/wish";
+
 let cleanupStarfield: (() => void) | null = null;
 
 function initializeStarfield() {
@@ -56,9 +58,8 @@ function initializeStarfield() {
   cleanupStarfield = null;
 
   const canvas = document.querySelector("#starfield") as HTMLCanvasElement | null;
-  const button = document.querySelector("#spawn-star");
 
-  if (!canvas || !button) return;
+  if (!canvas) return;
 
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -70,7 +71,6 @@ function initializeStarfield() {
   let animationFrame = 0;
 
   const shootingStars: any[] = [];
-  const wishStars: any[] = [];
 
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
@@ -135,18 +135,6 @@ function initializeStarfield() {
       length: 8 + Math.random() * 22,
       alpha: 0.35 + Math.random() * 0.65,
       rotation: Math.random() * Math.PI
-    });
-  }
-
-  function createWishStar() {
-    const rect = button!.getBoundingClientRect();
-
-    wishStars.push({
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height / 2,
-      life: 1,
-      size: 12,
-      rotation: 0
     });
   }
 
@@ -216,46 +204,58 @@ function initializeStarfield() {
       }
     }
 
-    for (let i = wishStars.length - 1; i >= 0; i--) {
-      const star = wishStars[i];
-
-      star.life -= delta * 1.1;
-      star.size += delta * 35;
-      star.rotation += delta;
-
-      ctx!.save();
-      ctx!.globalAlpha = Math.max(0, star.life);
-      ctx!.strokeStyle = "#FACC15";
-      ctx!.lineWidth = 2;
-      ctx!.shadowBlur = 15;
-      ctx!.shadowColor = "#FACC15";
-
-      drawStar(star.x, star.y, star.size, star.rotation);
-
-      ctx!.restore();
-
-      if (star.life <= 0) {
-        wishStars.splice(i, 1);
-      }
-    }
-
     animationFrame = requestAnimationFrame(animate);
   }
 
   resizeCanvas();
 
   window.addEventListener("resize", resizeCanvas);
-  button.addEventListener("click", createWishStar);
 
   animationFrame = requestAnimationFrame(animate);
 
   cleanupStarfield = () => {
     cancelAnimationFrame(animationFrame);
     window.removeEventListener("resize", resizeCanvas);
-    button.removeEventListener("click", createWishStar);
   };
 }
 
 document.addEventListener("astro:page-load", initializeStarfield);
 initializeStarfield();
 </script>
+
+<style is:global>
+  .wish-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    padding: 24px;
+    text-align: center;
+    background: #050505;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .wish-star {
+    width: 140px;
+    height: 140px;
+    overflow: visible;
+    filter: drop-shadow(0 0 12px var(--accent));
+  }
+
+  .wish-message {
+    max-width: 560px;
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    line-height: 1.6;
+    color: #f5f1dc;
+  }
+
+  .wish-hint {
+    color: #777;
+    font-size: 0.75rem;
+  }
+</style>

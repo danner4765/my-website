@@ -234,18 +234,22 @@ const audio = document.querySelector<HTMLAudioElement>(
   // First visitor interaction starts music. 
   document.addEventListener( 
     "pointerdown", 
-    () => { 
+    (event) => { 
+      // The player buttons handle themselves; starting here too would pause again.
+      if ((event.target as HTMLElement).closest("#music-player")) return;
       if (!hasStarted && !manuallyPaused) startMusic(); 
     }, 
-    { once: true } 
+    { once: false } 
   ); 
  
   document.addEventListener( 
     "keydown", 
-    () => { 
+    (event) => { 
+      // The player buttons handle themselves; starting here too would pause again.
+      if ((event.target as HTMLElement).closest("#music-player")) return;
       if (!hasStarted && !manuallyPaused) startMusic(); 
     }, 
-    { once: true } 
+    { once: false } 
   ); 
  
   // Player controls. 
