@@ -1,6 +1,9 @@
 
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+// Google Form for feedback.
+const feedbackFormUrl = "https://docs.google.com/forms/d/e/1FAIpQLScLN5zBIy8G9qWeDlgBDzOQDSD8D_YEQD15l4eBMIRP3V6Hlw/viewform?usp=header";
 ---
 
 <BaseLayout title="Resources | Muhammad Afaq">
@@ -74,6 +77,31 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
     </div>
 
+    <div class="feedback">
+      <p>Spotted a broken link or want something added?</p>
+      <a
+        href={feedbackFormUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="button button-primary"
+      >
+        Give feedback <span>✧</span>
+      </a>
+    </div>
+
   </section>
 
 </BaseLayout>
+
+<style>
+  .feedback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    margin-top: 56px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+</style>
