@@ -11,7 +11,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </svg>
 
     <p class="section-label">404</p>
-    <h1 class="page-title">This star <span>drifted off.</span></h1>
+    <h1 class="page-title">This star <span>lost its way.</span></h1>
     <p class="lost-text">The page you were looking for isn't here.</p>
 
     <a href="/" class="button button-primary">Take me home <span>✧</span></a>
@@ -37,7 +37,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     stroke-width: 2;
     stroke-linejoin: round;
     filter: drop-shadow(0 0 12px var(--accent));
-    animation: drift 4s ease-in-out infinite alternate;
+    animation: spin 6s linear infinite;
   }
 
   .lost .page-title {
@@ -49,9 +49,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     margin-bottom: 36px;
   }
 
-  @keyframes drift {
-    from { transform: translate(-14px, 6px) rotate(-12deg); }
-    to { transform: translate(14px, -10px) rotate(14deg); }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
   }
 
   @media (prefers-reduced-motion: reduce) {
