@@ -185,6 +185,7 @@ function isActive(path: string) {
     </script>
 
     <ClientRouter />
+    <script is:inline>navigator.serviceWorker?.register("/sw.js");</script>
   </head>
 
   <body>
