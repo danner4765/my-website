@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="404 | Muhammad Afaq">
+
+  <section class="page-section container lost">
+
+    <svg class="lost-star" viewBox="0 0 100 100" aria-hidden="true">
+      <polygon points="50,3 62.4,32.9 94.7,35.5 70.1,56.5 77.6,88 50,71.2 22.4,88 29.9,56.5 5.3,35.5 37.6,32.9" />
+    </svg>
+
+    <p class="section-label">404</p>
+    <h1 class="page-title">This star <span>drifted off.</span></h1>
+    <p class="lost-text">The page you were looking for isn't here.</p>
+
+    <a href="/" class="button button-primary">Take me home <span>✧</span></a>
+
+  </section>
+
+</BaseLayout>
+
+<style>
+  .lost {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .lost-star {
+    width: 90px;
+    height: 90px;
+    margin-bottom: 36px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 12px var(--accent));
+    animation: drift 4s ease-in-out infinite alternate;
+  }
+
+  .lost .page-title {
+    margin-bottom: 20px;
+  }
+
+  .lost-text {
+    color: var(--text-secondary);
+    margin-bottom: 36px;
+  }
+
+  @keyframes drift {
+    from { transform: translate(-14px, 6px) rotate(-12deg); }
+    to { transform: translate(14px, -10px) rotate(14deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lost-star { animation: none; }
+  }
+</style>
