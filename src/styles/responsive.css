@@ -1,0 +1,66 @@
+/* Adjustments for different screen sizes. Import this after the other styles. */
+
+/* ---------- Phones ---------- */
+@media (max-width: 600px) {
+  .container { width: min(100% - 32px, var(--content-width)); }
+
+  /* All five links on one row */
+  .navbar { gap: 8px; }
+  .nav-links { gap: clamp(8px, 3.2vw, 24px); }
+  .nav-links a { font-size: clamp(0.56rem, 2.7vw, 0.75rem); letter-spacing: 0.5px; }
+  .nav-links a.active::after { bottom: 0; }
+
+  .hero { min-height: 0; padding-block: 56px; }
+  .page-section { padding-block: 48px; }
+  .project-card { padding: 22px; }
+  .site-footer { margin-top: 32px; }
+}
+
+/* Very narrow phones: contact details go on their own line */
+@media (max-width: 420px) {
+  .contact-link { grid-template-columns: 24px minmax(0, 1fr) auto; row-gap: 2px; }
+  .contact-detail { grid-column: 2; grid-row: 2; }
+  .contact-arrow { grid-column: 3; grid-row: 1; }
+}
+
+/* ---------- Slim music bar: phones, and phones held sideways ---------- */
+@media (max-width: 600px), (max-height: 500px) {
+  /* Room to scroll the footer clear of the player */
+  body { padding-bottom: 76px; }
+
+  body .music-player:not(.is-minimized) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    left: auto;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: min(420px, calc(100% - 20px));
+    padding: 8px 10px 8px 14px;
+  }
+  body .music-player:not(.is-minimized) .music-top { display: contents; }
+  body .music-player:not(.is-minimized) :is(.music-art, .music-equalizer, .music-progress) { display: none; }
+  body .music-player:not(.is-minimized) .music-info { order: 1; }
+  body .music-player:not(.is-minimized) .music-controls { order: 2; margin: 0; gap: 4px; }
+  body .music-player:not(.is-minimized) .music-minimize { order: 3; }
+  body .music-subtitle { overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Short screens (sideways phones) */
+@media (max-height: 500px) {
+  .navbar { min-height: 56px; }
+  .hero { min-height: 0; padding-block: 36px; }
+  .page-section { padding-block: 36px; }
+}
+
+/* Long wishes can scroll instead of being cut off */
+.wish-overlay { overflow-y: auto; justify-content: safe center; }
+
+/* ---------- Big monitors and TVs: scale everything up ---------- */
+@media (min-width: 2200px) and (min-height: 1200px) { :root { --ui-scale: 1.4; } }
+@media (min-width: 3400px) and (min-height: 1800px) { :root { --ui-scale: 2.1; } }
+
+@media (min-width: 2200px) and (min-height: 1200px) {
+  .site-header, main, .site-footer, .music-player { zoom: var(--ui-scale); }
+  .hero { min-height: calc(75vh / var(--ui-scale)); }
+}

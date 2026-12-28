@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import "../styles/music-player.css";
+import "../styles/responsive.css";
 import { ClientRouter } from "astro:transitions";
 
 const { title = "Muhammad Afaq" } = Astro.props;
@@ -331,7 +332,7 @@ function isActive(path: string) {
           aria-label="Play music"
           title="Play music"
         >
-          <span id="music-icon">▶</span>
+          <span id="music-icon">▶︎</span>
         </button>
 
         <button

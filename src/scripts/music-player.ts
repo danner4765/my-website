@@ -110,7 +110,7 @@ const audio = document.querySelector<HTMLAudioElement>(
  
     const playing = !audio.paused; 
  
-    icon.textContent = playing ? "Ⅱ" : "▶"; 
+    icon.textContent = playing ? "Ⅱ" : "▶︎"; 
     player.classList.toggle("is-playing", playing); 
  
     updateProgress(); 
