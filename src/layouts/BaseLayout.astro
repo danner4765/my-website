@@ -106,8 +106,8 @@ function isActive(path: string) {
         const at = (t) =>
           `translate(${startX + dx * t}px, ${startY + dy * t}px) rotate(${angle}rad)`;
         const timing = {
-          duration: 950,
-          delay: 120,
+          duration: 900,
+          delay: 60,
           easing: "cubic-bezier(0.35, 0.15, 0.65, 0.85)",
           fill: "both",
         };
@@ -133,7 +133,7 @@ function isActive(path: string) {
               { opacity: 1, transform: "translate(0, 0) scale(1)" },
               { opacity: 0, transform: `translate(${-20 - Math.random() * 40}px, ${(Math.random() - 0.5) * 70}px) scale(0.2)` },
             ],
-            { duration: 450 + Math.random() * 300, delay: 120 + t * 850, fill: "forwards" }
+            { duration: 450 + Math.random() * 300, delay: 60 + t * 840, fill: "forwards" }
           ).ready.catch(() => {});
           spark.style.opacity = "0";
         }
@@ -147,7 +147,7 @@ function isActive(path: string) {
         const current = overlay;
         if (!current) return;
         overlay = null;
-        await current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).finished;
+        await current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }).finished;
         current.remove();
       }
 
@@ -156,8 +156,7 @@ function isActive(path: string) {
 
         navigationEvent.loader = async () => {
           try {
-            await playPageExit();
-            return await originalLoader();
+            await Promise.all([playPageExit(), originalLoader()]);
           } catch (error) {
             // A cancelled click must not hide the newer click's comet.
             if (!navigationEvent.signal?.aborted) revealNewPage();
