@@ -364,3 +364,97 @@ audio?.addEventListener("loadstart", () => setLooping(false));
 
 document.addEventListener("astro:after-swap", addLoopButton);
 addLoopButton();
+
+// Volume button with a pop-up slider (hidden on phones by the CSS).
+const VOLUME_KEY = "portfolio-music-volume";
+let volumePercent = 100;
+
+try {
+  const saved = Number(localStorage.getItem(VOLUME_KEY + "-percent") ?? 100);
+  if (saved >= 0 && saved <= 100) volumePercent = saved;
+} catch {
+  // Storage may be unavailable.
+}
+
+// Ears aren't linear, so square the level: the change is much easier to hear.
+function applyVolume() {
+  const level = (volumePercent / 100) ** 2;
+  document.querySelectorAll("audio").forEach((player) => {
+    player.volume = level;
+    player.muted = volumePercent === 0;
+  });
+}
+
+function volumeIcon() {
+  const waves =
+    volumePercent === 0
+      ? '<path d="M15 9l6 6M21 9l-6 6"/>'
+      : '<path d="M15 9a4.5 4.5 0 0 1 0 6"/><path d="M18 5.5a9 9 0 0 1 0 13"' + (volumePercent > 50 ? "" : ' opacity="0.25"') + "/>";
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4L6 8.5H3v7h3l5 4.5z"/>' + waves + "</svg>";
+}
+
+function showVolume() {
+  const button = document.querySelector("#volume-button");
+  const slider = document.querySelector<HTMLInputElement>("#volume-slider");
+  const label = document.querySelector("#volume-value");
+  if (button) button.innerHTML = volumeIcon();
+  if (slider) {
+    slider.value = String(volumePercent);
+    slider.style.setProperty("--level", volumePercent + "%");
+  }
+  if (label) label.textContent = volumePercent + "%";
+}
+
+function closeVolume() {
+  document.querySelector(".volume-control")?.classList.remove("is-open");
+  document.querySelector("#volume-button")?.setAttribute("aria-expanded", "false");
+}
+
+function addVolumeControl() {
+  const controls = document.querySelector(".music-controls");
+
+  if (controls && !controls.querySelector(".volume-control")) {
+    const box = document.createElement("div");
+    box.className = "volume-control";
+    box.innerHTML =
+      '<button type="button" id="volume-button" class="track-button" aria-label="Volume" aria-expanded="false"></button>' +
+      '<div class="volume-popup"><input type="range" id="volume-slider" min="0" max="100" aria-label="Volume level" /><span id="volume-value"></span></div>';
+    controls.prepend(box);
+  }
+
+  applyVolume();
+  showVolume();
+}
+
+document.addEventListener("click", (event) => {
+  const target = event.target as HTMLElement;
+
+  if (target.closest("#volume-button")) {
+    const open = document.querySelector(".volume-control")?.classList.toggle("is-open");
+    document.querySelector("#volume-button")?.setAttribute("aria-expanded", String(open));
+  } else if (!target.closest(".volume-control")) {
+    closeVolume();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeVolume();
+});
+
+document.addEventListener("input", (event) => {
+  const target = event.target as HTMLInputElement;
+  if (target.id !== "volume-slider") return;
+
+  volumePercent = Number(target.value);
+  applyVolume();
+  showVolume();
+  try {
+    localStorage.setItem(VOLUME_KEY + "-percent", String(volumePercent));
+  } catch {
+    // Storage may be unavailable.
+  }
+});
+
+audio?.addEventListener("play", applyVolume);
+document.addEventListener("astro:after-swap", addVolumeControl);
+addVolumeControl();
