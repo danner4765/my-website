@@ -110,7 +110,7 @@ const audio = document.querySelector<HTMLAudioElement>(
  
     const playing = !audio.paused; 
  
-    icon.textContent = playing ? "Ⅱ" : "▶︎"; 
+    icon.innerHTML = playing ? "<svg viewBox='0 0 16 16' width='1em' height='1em' aria-hidden='true' style='display:inline-block;vertical-align:-0.12em'><path d='M3.5 2.5H6.5V13.5H3.5ZM9.5 2.5H12.5V13.5H9.5Z' fill='currentColor'/></svg>" : "<svg viewBox='0 0 16 16' width='1em' height='1em' aria-hidden='true' style='display:inline-block;vertical-align:-0.12em'><path d='M4 2.5L13.5 8L4 13.5Z' fill='currentColor'/></svg>"; 
     player.classList.toggle("is-playing", playing); 
  
     updateProgress(); 
