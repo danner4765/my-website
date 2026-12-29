@@ -1,0 +1,39 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+const { frontmatter } = Astro.props;
+---
+
+<BaseLayout title={frontmatter.title + " | Muhammad Afaq"}>
+  <article class="page-section container note">
+    <div class="note-box">
+    <p class="section-label">{frontmatter.date}</p>
+    <h1 class="page-title">{frontmatter.title}</h1>
+    <slot />
+    <p><a href="/notes">← All notes</a></p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style is:global>
+  .note { max-width: 720px; overflow-wrap: break-word; }
+  .note-box {
+    padding: clamp(20px, 5vw, 44px);
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 18px var(--accent-glow);
+  }
+  .note-box .page-title { margin-bottom: 28px; }
+  .note-box > :last-child { margin-bottom: 0; }
+  .note p, .note li { color: var(--text-secondary); margin-bottom: 20px; }
+  .note h2, .note h3 { font-weight: 400; margin: 32px 0 14px; }
+  .note ul, .note ol { padding-left: 22px; }
+  .note a { color: var(--accent); }
+  .note img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 18px var(--accent-glow);
+  }
+  .note pre { overflow-x: auto; padding: 16px; margin-bottom: 20px; }
+</style>

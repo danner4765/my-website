@@ -301,3 +301,66 @@ const audio = document.querySelector<HTMLAudioElement>(
   document.addEventListener("astro:page-load", updatePlayer); 
  
   updatePlayer();
+
+// Keep the player minimized when changing pages.
+const MINIMIZED_KEY = "portfolio-music-minimized";
+
+document.addEventListener("click", (event) => {
+  if (!(event.target as HTMLElement).closest("#music-minimize")) return;
+  const player = document.querySelector("#music-player");
+  sessionStorage.setItem(MINIMIZED_KEY, String(player?.classList.contains("is-minimized")));
+});
+
+function restoreMinimized() {
+  const player = document.querySelector("#music-player");
+  if (sessionStorage.getItem(MINIMIZED_KEY) === "true" && !player?.classList.contains("is-minimized")) {
+    toggleMinimize();
+  }
+}
+
+document.addEventListener("astro:after-swap", restoreMinimized);
+restoreMinimized();
+
+// Loop button, and automatically play the next track when one ends.
+let looping = false;
+
+function setLooping(on: boolean) {
+  looping = on;
+  if (audio) audio.loop = on;
+
+  const button = document.querySelector<HTMLButtonElement>("#loop-track");
+  if (!button) return;
+  button.classList.toggle("is-on", on);
+  button.setAttribute("aria-pressed", String(on));
+  button.title = on ? "Looping this song" : "Loop this song";
+}
+
+function addLoopButton() {
+  const controls = document.querySelector(".music-controls");
+
+  if (controls && !controls.querySelector("#loop-track")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "loop-track";
+    button.className = "track-button loop-button";
+    button.setAttribute("aria-label", "Loop this song");
+    button.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V10a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>';
+    controls.append(button);
+  }
+
+  setLooping(looping);
+}
+
+document.addEventListener("click", (event) => {
+  if ((event.target as HTMLElement).closest("#loop-track")) setLooping(!looping);
+});
+
+// "ended" doesn't fire while looping, so this only runs when loop is off.
+audio?.addEventListener("ended", () => nextTrack());
+
+// Skipping to a different song switches loop off.
+audio?.addEventListener("loadstart", () => setLooping(false));
+
+document.addEventListener("astro:after-swap", addLoopButton);
+addLoopButton();

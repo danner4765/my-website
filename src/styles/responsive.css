@@ -64,3 +64,13 @@
   .site-header, main, .site-footer, .music-player { zoom: var(--ui-scale); }
   .hero { min-height: calc(75vh / var(--ui-scale)); }
 }
+
+/* Fit six menu links */
+@media (max-width: 400px) {
+  .nav-links { gap: 2vw; }
+  .nav-links a { font-size: 2.45vw; letter-spacing: 0; }
+}
+
+/* Stops hover-lift cards flickering at the bottom edge */
+.project-card { position: relative; }
+.project-card:hover::after { content: ""; position: absolute; left: -1px; right: -1px; top: 100%; height: 8px; }

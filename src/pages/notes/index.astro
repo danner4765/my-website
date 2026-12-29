@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+// Every .md file in this folder shows up here, newest first.
+const notes = Object.values(import.meta.glob("./*.md", { eager: true }))
+  .sort((a, b) => String(b.frontmatter.date).localeCompare(String(a.frontmatter.date)));
+---
+
+<BaseLayout title="Notes | Muhammad Afaq">
+  <section class="page-section container">
+    <p class="section-label">NOTES</p>
+    <h1 class="page-title">Random <span>thoughts!</span></h1>
+
+    <div class="note-list">
+      {notes.map((note) => (
+        <a href={note.url} class="project-card">
+          <p class="project-category">{note.frontmatter.date}</p>
+          <h2>{note.frontmatter.title}</h2>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .note-list { display: grid; gap: 16px; max-width: 720px; }
+  .note-list h2 { margin-bottom: 0; }
+</style>
