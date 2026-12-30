@@ -1,0 +1,8 @@
+
+/* Centre what is written inside a note */
+.note .note-box { text-align: center; }
+.note .note-box img { margin-inline: auto; }
+.note .note-box ul, .note .note-box ol { padding-left: 0; list-style-position: inside; }
+-i
+/\/\* Notes: centred on every screen \*\//,/^\.note { margin-inline: auto; }/d
+src/styles/responsive.css
