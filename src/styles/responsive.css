@@ -24,7 +24,7 @@
 }
 
 /* ---------- Slim music bar: phones, and phones held sideways ---------- */
-@media (max-width: 600px), (max-height: 500px) {
+@media (max-width: 600px), (max-height: 420px) {
   /* Room to scroll the footer clear of the player */
   body { padding-bottom: 76px; }
 
@@ -47,7 +47,7 @@
 }
 
 /* Short screens (sideways phones) */
-@media (max-height: 500px) {
+@media (max-height: 420px) {
   .navbar { min-height: 56px; }
   .hero { min-height: 0; padding-block: 36px; }
   .page-section { padding-block: 36px; }
@@ -77,7 +77,7 @@
 
 
 /* Volume in the slim player */
-@media (max-height: 500px) {
+@media (max-height: 420px) {
   .music-controls .volume-control { position: relative; left: 0; }
 }
 
@@ -111,15 +111,3 @@
   .nav-links { gap: 28px; }
 }
 
-/* Tablets: two-row player, like on phones */
-@media (any-pointer: coarse) and (min-width: 600.02px) and (max-width: 1368px) and (min-height: 410px) {
-  body { padding-bottom: 118px; }
-  body .music-player:not(.is-minimized) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 4px; width: calc(100% - 20px); right: 10px; bottom: 10px; padding: 8px 10px 8px 14px; }
-  body .music-player:not(.is-minimized) .music-top { display: contents; }
-  body .music-player:not(.is-minimized) :is(.music-art, .music-equalizer, .music-progress) { display: none; }
-  body .music-player:not(.is-minimized) .music-info { order: 1; flex: 1 1 0; }
-  body .music-player:not(.is-minimized) .music-minimize { order: 2; }
-  body .music-player:not(.is-minimized) .music-controls { order: 3; flex: 0 0 100%; margin: 0; gap: 18px; }
-  body .music-player .music-controls .volume-control { position: absolute; left: 4px; }
-  body .music-player .music-controls .loop-button { position: absolute; right: 4px; }
-}

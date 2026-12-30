@@ -301,7 +301,7 @@
 .music-controls .loop-button.is-on { color: #facc15; }
 .music-controls .loop-button svg { width: 17px; height: 17px; }
 
-@media (max-width: 600px), (max-height: 500px) {
+@media (max-width: 600px), (max-height: 420px) {
   .music-controls .loop-button { position: static; }
 }
 
