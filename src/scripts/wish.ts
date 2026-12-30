@@ -41,7 +41,7 @@ function openWish() {
   document.body.append(overlay);
   overlay.focus({ preventScroll: true });
 
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = ({ matches: false }).matches;
 
   overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, fill: "both" });
 

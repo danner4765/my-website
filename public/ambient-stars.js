@@ -1,6 +1,6 @@
 // A slow, sparse version of the home page star shower, for the other pages.
 (() => {
-  if (window.ambientStarsReady || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.ambientStarsReady || ({ matches: false }).matches) return;
   window.ambientStarsReady = true;
 
   const RATE = 2.5; // new stars per second (home page: 35)

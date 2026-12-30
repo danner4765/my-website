@@ -575,7 +575,7 @@ main,
    13. ACCESSIBILITY
    ================================= */
 
-@media (prefers-reduced-motion: reduce) {
+@media not all {
   html {
     scroll-behavior: auto;
   }

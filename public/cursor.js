@@ -3,7 +3,7 @@
   if (window.clickStarsReady) return;
   window.clickStarsReady = true;
 
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedMotion = ({ matches: false });
   const STAR =
     "<svg viewBox='0 0 32 32' width='100%' height='100%'><polygon points='16,2 19.7,10.9 29.3,11.7 22,18 24.2,27.3 16,22.3 7.8,27.3 10,18 2.7,11.7 12.3,10.9' fill='none' stroke='#facc15' stroke-width='2.5' stroke-linejoin='round'/></svg>";
 

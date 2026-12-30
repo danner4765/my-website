@@ -88,9 +88,7 @@ function initializeStarfield() {
 
   const shootingStars: any[] = [];
 
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  );
+  const reducedMotion = ({ matches: false });
 
   const STAR_RATE = 35;
   const MAX_STARS = 100;
