@@ -114,3 +114,7 @@
 
 /* Big screens: keep the star canvases at normal size */
 @media (min-width: 2200px) and (min-height: 1200px) { main canvas { zoom: calc(1 / var(--ui-scale)); } }
+
+/* menu safety net: applies even if a screen-size rule is ignored */
+.navbar { flex-wrap: wrap; }
+.nav-links { flex-wrap: wrap; justify-content: center; }
