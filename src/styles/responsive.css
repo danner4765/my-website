@@ -96,3 +96,8 @@
 /* Notes: centred heading and pictures, left-aligned text */
 .note .note-box > .section-label, .note .note-box > .page-title { text-align: center; }
 .note .note-box img { margin-inline: auto; }
+
+/* Upright screens: put the note in the middle of the height too */
+@media (orientation: portrait) {
+  .note { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 290px); min-height: calc(100svh - 290px); }
+}
