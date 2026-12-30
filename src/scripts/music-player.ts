@@ -377,13 +377,46 @@ try {
 }
 
 // Ears aren't linear, so square the level: the change is much easier to hear.
+// iPhones and iPads ignore audio.volume, so there the sound goes through Web Audio.
+const volumeLocked = (() => {
+  const test = document.createElement("audio");
+  test.volume = 0.5;
+  return test.volume !== 0.5;
+})();
+
+let audioContext: AudioContext | null = null;
+let gainNode: GainNode | null = null;
+
 function applyVolume() {
   const level = (volumePercent / 100) ** 2;
+  if (gainNode) gainNode.gain.value = level;
   document.querySelectorAll("audio").forEach((player) => {
-    player.volume = level;
+    if (!volumeLocked) player.volume = level;
     player.muted = volumePercent === 0;
   });
 }
+
+// Must run from a tap. Only set up if the visitor actually changes the volume.
+function unlockVolume(event: Event) {
+  if (!volumeLocked || !audio) return;
+  const usingVolume = (event.target as HTMLElement).closest(".volume-control");
+  if (!audioContext && !usingVolume && volumePercent === 100) return;
+
+  if (!audioContext) {
+    // Keeps sound on even when the iPhone's silent switch is set.
+    const session = (navigator as any).audioSession;
+    if (session) session.type = "playback";
+
+    audioContext = new AudioContext();
+    gainNode = audioContext.createGain();
+    audioContext.createMediaElementSource(audio).connect(gainNode).connect(audioContext.destination);
+    applyVolume();
+  }
+
+  if (audioContext.state !== "running") audioContext.resume();
+}
+
+document.addEventListener("click", unlockVolume, true);
 
 function volumeIcon() {
   const waves =

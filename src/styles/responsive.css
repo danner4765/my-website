@@ -74,3 +74,24 @@
 /* Stops hover-lift cards flickering at the bottom edge */
 .project-card { position: relative; }
 .project-card:hover::after { content: ""; position: absolute; left: -1px; right: -1px; top: 100%; height: 8px; }
+
+/* Notes: centred on every screen */
+.page-section:has(.note-list) { max-width: 720px; margin-inline: auto; text-align: center; }
+.note-list { margin-inline: auto; }
+.note { margin-inline: auto; }
+
+/* Volume in the slim player */
+@media (max-height: 500px) {
+  .music-controls .volume-control { position: relative; left: 0; }
+}
+
+/* Phones: title on one line, all the buttons underneath */
+@media (max-width: 600px) {
+  body { padding-bottom: 118px; }
+  body .music-player:not(.is-minimized) { flex-wrap: wrap; row-gap: 4px; }
+  body .music-player:not(.is-minimized) .music-info { flex: 1 1 0; order: 1; }
+  body .music-player:not(.is-minimized) .music-minimize { order: 2; }
+  body .music-player:not(.is-minimized) .music-controls { order: 3; flex: 0 0 100%; gap: 18px; }
+  body .music-player .music-controls .volume-control { position: absolute; left: 4px; }
+  body .music-player .music-controls .loop-button { position: absolute; right: 4px; }
+}

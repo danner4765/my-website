@@ -365,9 +365,9 @@
   background: #facc15;
 }
 
-/* Not shown on phones, tablets or the slim player */
-@media (pointer: coarse), (max-width: 600px), (max-height: 500px) {
-  .volume-control { display: none; }
+/* Bigger slider handle for fingers */
+@media (pointer: coarse) {
+  #volume-slider::-webkit-slider-thumb { width: 18px; height: 18px; }
 }
 
 /* All player icons turn yellow on hover */
