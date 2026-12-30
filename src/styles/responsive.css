@@ -107,12 +107,12 @@
   .navbar { flex-direction: column; justify-content: center; gap: 8px; padding-block: 18px; }
   .nav-links { flex-wrap: wrap; justify-content: center; }
 }
-@media (min-width: 601px) and (max-width: 900px) {
+@media (min-width: 600.02px) and (max-width: 900px) {
   .nav-links { gap: 28px; }
 }
 
 /* Tablets: two-row player, like on phones */
-@media (any-pointer: coarse) and (min-width: 601px) and (max-width: 1368px) and (min-height: 410px) {
+@media (any-pointer: coarse) and (min-width: 600.02px) and (max-width: 1368px) and (min-height: 410px) {
   body { padding-bottom: 118px; }
   body .music-player:not(.is-minimized) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 4px; width: 380px; right: 10px; bottom: 10px; padding: 8px 10px 8px 14px; }
   body .music-player:not(.is-minimized) .music-top { display: contents; }
