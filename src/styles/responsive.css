@@ -101,3 +101,12 @@
 @media (orientation: portrait) {
   .note { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 290px); min-height: calc(100svh - 290px); }
 }
+
+/* Tablets and small windows: menu goes under the name so all six links fit */
+@media (max-width: 900px) {
+  .navbar { flex-direction: column; justify-content: center; gap: 8px; padding-block: 18px; }
+  .nav-links { flex-wrap: wrap; justify-content: center; }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .nav-links { gap: 28px; }
+}
